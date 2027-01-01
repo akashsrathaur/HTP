@@ -1,0 +1,10 @@
+# Disposable local scan target. Only the two allowlisted directories reach the builder.
+FROM python:3.12-alpine@sha256:62dfff558065d2b648ff3cf8e22c3222b92f21d68006d2f3b6e3201260407f14
+RUN apk upgrade --no-cache && python -m pip uninstall --yes pip
+ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1 HTP_ENV=preview PYTHONPATH=/srv/deps
+WORKDIR /srv
+COPY --chmod=755 deps /srv/deps
+COPY --chmod=755 backend/app /srv/backend/app
+USER 65532:65532
+HEALTHCHECK --interval=30s --timeout=3s CMD ["python","-c","import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/api/v1/health',timeout=2).close()"]
+CMD ["python","-m","uvicorn","backend.app.main:app","--host","127.0.0.1","--no-access-log","--no-proxy-headers"]

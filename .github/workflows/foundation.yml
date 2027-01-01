@@ -1,0 +1,53 @@
+name: Foundation
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+          fetch-depth: 2
+      - uses: actions/setup-python@v6
+        with:
+          python-version-file: .python-version
+      - uses: actions/setup-node@v6
+        with:
+          node-version-file: .node-version
+      - run: |
+          npm install -g pnpm@11.25.0 --ignore-scripts
+          python -m pip install uv==0.14.0
+          sudo apt-get update
+          sudo apt-get install -y postgresql redis-server
+          pg_config --bindir >> "$GITHUB_PATH"
+          echo "$GITHUB_WORKSPACE/.venv/bin" >> "$GITHUB_PATH"
+      - run: |
+          uv sync --locked
+          pnpm install --frozen-lockfile --ignore-scripts
+          .venv/bin/playwright install --with-deps chromium --only-shell
+          .venv/bin/playwright install --with-deps firefox webkit
+      - run: bash scripts/coverage.sh
+      - run: bandit -r backend/app -lll
+      - run: pnpm audit --audit-level=high
+        if: success() || failure()
+      - run: pip-audit --strict
+        if: success() || failure()
+      - run: |
+          go install github.com/zricethezav/gitleaks/v8@v8.30.1
+          mkdir "$RUNNER_TEMP/scan"
+          git archive HEAD | tar -x -C "$RUNNER_TEMP/scan"
+          "$(go env GOPATH)/bin/gitleaks" dir --redact --no-banner "$RUNNER_TEMP/scan"
+        if: success() || failure()
+      - name: Validate private stack offline
+        run: uvx --from cfn-lint==1.64.0 cfn-lint -r ap-south-1 -t infrastructure/private.yaml
+      - name: Rehearse trusted main revisions without cloud credentials
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        run: bash scripts/services.sh python -m scripts.rollout "$(git rev-parse HEAD^)"
+      - name: Sign rehearsal packages and test the verified API privately
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        run: |
+          PATH="$(go env GOPATH)/bin:$PATH"
+          bash scripts/services.sh python -m scripts.private_stage --signed

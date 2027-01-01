@@ -1,0 +1,21 @@
+// Keep generated Expo projects untouched. Do not sign release builds with a debug key.
+allprojects { project ->
+    project.plugins.withId('com.android.application') {
+        project.androidComponents.finalizeDsl { android ->
+            android.buildTypes.release.signingConfig = null
+        }
+    }
+}
+
+// Only the dedicated rehearsal build trusts this run's localhost certificate.
+allprojects { project ->
+    project.plugins.withId('com.android.application') {
+        def overlay = System.getenv('HTP_LOCAL_OVERLAY')
+        if (overlay) {
+            project.androidComponents.finalizeDsl { android ->
+                android.sourceSets.release.manifest.srcFile(new File(overlay, 'AndroidManifest.xml'))
+                android.sourceSets.release.res.srcDir(new File(overlay, 'res'))
+            }
+        }
+    }
+}

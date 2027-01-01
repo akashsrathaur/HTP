@@ -1,0 +1,5 @@
+packages:
+  - apps/*
+  - packages/journey
+overrides:
+  '@expo/fingerprint>minimatch': '11.0.25'

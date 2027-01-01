@@ -1,0 +1,81 @@
+.androidGuide {
+  box-sizing: border-box;
+  display: block;
+  margin: auto;
+  max-width: 44rem;
+  padding: 24px 22px 64px;
+  color: #10283c;
+  font:
+    1rem / 1.6 system-ui,
+    sans-serif;
+}
+.androidGuide .guideBar,
+.androidGuide li {
+  display: flex;
+  gap: 18px;
+}
+.androidGuide .guideBar {
+  justify-content: space-between;
+  margin-bottom: 36px;
+}
+.androidGuide a,
+.androidGuide summary,
+.androidGuide small {
+  color: #00634e;
+  font-weight: 700;
+}
+.androidGuide a,
+.androidGuide summary {
+  padding: 12px 0;
+  cursor: pointer;
+}
+.androidGuide h1 {
+  font-size: clamp(2rem, 7vw, 3.2rem);
+  line-height: 1.15;
+  margin: 10px 0;
+}
+.androidGuide h2 {
+  font-size: 1.2rem;
+  margin: 0;
+}
+.androidGuide p {
+  margin: 5px 0 12px;
+}
+.androidGuide ol {
+  padding: 0;
+  margin: 24px 0 8px;
+}
+.androidGuide li,
+.androidGuide details {
+  border-top: 1px solid #c3d6d0;
+}
+.androidGuide li {
+  padding: 18px 0 6px;
+}
+.androidGuide li span {
+  background: #dcf5ec;
+  color: #005544;
+  border-radius: 50%;
+  flex: none;
+  width: 40px;
+  height: 40px;
+  text-align: center;
+  font-weight: 700;
+  line-height: 40px;
+}
+.androidGuide a.guideAction {
+  display: inline-block;
+  background: #00634e;
+  color: white;
+  padding: 14px 22px;
+  border-radius: 12px;
+  text-decoration: none;
+  margin-bottom: 36px;
+}
+.androidGuide details:first-of-type {
+  margin-top: 12px;
+}
+.androidGuide :focus-visible {
+  outline: 3px solid #ab4900;
+  outline-offset: 3px;
+}

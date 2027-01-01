@@ -1,0 +1,14 @@
+{
+  "type": "module",
+  "name": "htp",
+  "private": true,
+  "packageManager": "pnpm@11.25.0",
+  "engines": {
+    "node": "24.x"
+  },
+  "devDependencies": {
+    "@biomejs/biome": "^2",
+    "axe-core": "^4.14.1",
+    "typescript": "6.0.3"
+  }
+}

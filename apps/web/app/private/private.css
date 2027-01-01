@@ -1,0 +1,27 @@
+.private nav {
+  margin-bottom: 1rem;
+}
+.private h1 {
+  letter-spacing: -0.03em;
+}
+.private h2 {
+  border-top: 1px solid #84989466;
+  padding-top: 1rem;
+}
+.private code {
+  text-align: center;
+  font-size: clamp(1rem, 5vw, 1.6rem);
+  letter-spacing: 0.12em;
+}
+.private .device p {
+  margin: 0.3rem 0;
+}
+.private article > button:first-of-type {
+  background: #006451;
+  color: #fff;
+}
+@media (prefers-color-scheme: dark) {
+  .private article a[href] {
+    color: #8ceacc;
+  }
+}

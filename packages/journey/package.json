@@ -1,0 +1,11 @@
+{
+  "type": "module",
+  "name": "@htp/journey",
+  "private": true,
+  "peerDependencies": {
+    "react": "19.3.0"
+  },
+  "devDependencies": {
+    "@types/react": "^19.2.0"
+  }
+}

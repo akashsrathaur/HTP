@@ -1,0 +1,33 @@
+[tool.ruff]
+line-length = 110
+target-version = "py312"
+
+[project]
+name = "htp"
+version = "0.0.1"
+requires-python = ">=3.12,<3.13"
+dependencies = [
+    "fastapi",
+    "uvicorn",
+    "psycopg[binary]",
+    "redis",
+    "sqlalchemy>=2.0,<3",
+    "alembic>=1.16,<2",
+    "webauthn>=2,<3",
+    "httpx[http2]>=0.29.0",
+]
+
+[dependency-groups]
+dev = [
+    "httpx",
+    "ruff",
+    "mypy",
+    "pip-audit",
+    "playwright",
+    "coverage>=7.18.1",
+    "bandit>=1.9.4",
+]
+
+[tool.mypy]
+explicit_package_bases = true
+check_untyped_defs = true

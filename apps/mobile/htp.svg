@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="1024" height="1024">
+<title>HTP shield and check mark</title>
+<rect width="256" height="256" fill="#073b40"/>
+<path d="M62 62Q128 60 128 43Q128 60 194 62V130Q194 181 128 214Q62 181 62 130Z" stroke="#75ecc6" stroke-width="12" stroke-linejoin="round" fill="none"/>
+<path d="M95 94V145M161 93V145M95 118H115L129 132L162 97" fill="none" stroke="#fff" stroke-width="16" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

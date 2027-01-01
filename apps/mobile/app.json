@@ -1,0 +1,43 @@
+{
+  "expo": {
+    "name": "HTP",
+    "icon": "./htp.png",
+    "slug": "htp-development",
+    "version": "0.0.1",
+    "plugins": [
+      [
+        "expo-local-authentication",
+        {
+          "faceIDPermission": "Use Face ID to approve a demo wallet request on this device."
+        }
+      ],
+      [
+        "expo-camera",
+        {
+          "cameraPermission": "Scan a disposable HTP code for a selected verification purpose.",
+          "recordAudioAndroid": false,
+          "microphonePermission": false
+        }
+      ],
+      "expo-secure-store",
+      "expo-notifications"
+    ],
+    "android": {
+      "package": "dev.htp.wallet",
+      "blockedPermissions": [
+        "android.permission.RECORD_AUDIO",
+        "android.permission.READ_CONTACTS",
+        "android.permission.WRITE_EXTERNAL_STORAGE",
+        "android.permission.READ_EXTERNAL_STORAGE"
+      ]
+    },
+    "ios": {
+      "bundleIdentifier": "dev.htp.wallet",
+      "infoPlist": {
+        "NSAppTransportSecurity": {
+          "NSAllowsLocalNetworking": true
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,28 @@
+:root {
+  color-scheme: light dark;
+  --paper: #f4f7fa;
+  --ink: #102241;
+  --accent: #006b57;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --paper: #101c30;
+    --ink: #f4f7fa;
+    --accent: #68e6be;
+  }
+}
+body {
+  background: var(--paper);
+  color: var(--ink);
+  font: 1rem / 1.6 system-ui;
+}
+main {
+  margin: 12vh auto;
+  max-width: 42rem;
+  padding: 1rem;
+}
+a {
+  color: var(--accent);
+  display: inline-block;
+  padding: 0.8rem;
+}

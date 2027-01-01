@@ -1,456 +1,79 @@
-# 🔐 Privacy-Preserving Virtual Identity System
+# HTP
 
-A privacy-first system for generating temporary, one-time-use virtual identities that prove verification status without exposing sensitive government identifiers.
+HTP is a synthetic wallet prototype and development foundation for consent-based identity disclosure in India. No account, credential, verification, QR or KYC flow is live. Use synthetic data only.
 
-## ⚠️ IMPORTANT DISCLAIMER
+## Local setup
 
-**THIS IS AN EDUCATIONAL/MVP SYSTEM FOR DEMONSTRATION PURPOSES ONLY**
+Use standalone Node 24, pnpm 11.25.0, Python 3.12 and uv 0.14.0. Install PostgreSQL 17 and Redis 8 locally with initdb, pg_ctl and redis-server on PATH. No background service is required. On Homebrew add the PostgreSQL keg's bin directory to PATH.
 
-- ✅ Demonstrates privacy-preserving identity concepts
-- ✅ Shows secure cryptographic techniques
-- ✅ Implements zero-knowledge proof principles
-- ❌ **NOT** integrated with real Aadhaar or PAN APIs
-- ❌ **NOT** affiliated with or endorsed by any government entity
-- ❌ **NOT** for production use with real government data
-- ❌ **NEVER** use with actual Aadhaar or PAN numbers
-
-All identity verification in this system is **SIMULATED** for educational purposes.
-
-## 🎯 Features
-
-### Privacy-by-Design
-- **Never stores** Aadhaar or PAN numbers
-- **Only stores** verification flags and non-reversible hashes
-- **Minimal data disclosure** - only name (masked), age group, and verification status
-- **Zero-knowledge** approach to identity verification
-
-### Temporary Virtual IDs
-- **12-digit cryptographically secure** identifiers
-- **One-time use** - automatically invalidated after verification
-- **Time-limited** - expires after 1 hour
-- **Revocable** - users can instantly revoke VIDs
-- **QR code** - signed with HMAC for tamper protection
-
-### Security Features
-- **JWT authentication** for user sessions
-- **Bcrypt password hashing** with 12 rounds
-- **HMAC-SHA256 signatures** for QR codes
-- **Rate limiting** on verification endpoints
-- **Audit logging** with privacy-preserving hashed identifiers
-- **Security headers** (HSTS, X-Frame-Options, etc.)
-
-## 🏗️ Architecture
-
-### Backend (FastAPI)
-```
-backend/
-├── main.py              # FastAPI application entry point
-├── config.py            # Configuration management
-├── database.py          # SQLAlchemy setup
-├── models/              # Database models
-│   ├── user.py          # User model (verification flags only)
-│   ├── virtual_id.py    # Virtual ID model
-│   └── audit_log.py     # Audit log model
-├── routes/              # API endpoints
-│   ├── auth.py          # Registration & login
-│   ├── verification.py  # Simulated Aadhaar/PAN verification
-│   ├── virtual_id.py    # VID generation & management
-│   └── verify_vid.py    # Public VID verification
-├── auth/                # Authentication utilities
-│   ├── jwt_handler.py   # JWT token management
-│   └── password.py      # Password hashing
-├── security/            # Security utilities
-│   └── crypto.py        # VID generation, hashing, signing
-└── schemas/             # Pydantic schemas
-    ├── user.py
-    ├── verification.py
-    └── virtual_id.py
+```sh
+uv sync --locked
+source .venv/bin/activate
+pnpm install --frozen-lockfile --ignore-scripts
+playwright install chromium --only-shell
+bash scripts/verify.sh
 ```
 
-### Frontend (HTML/CSS/JS)
-```
-frontend/
-├── index.html           # Landing page
-├── register.html        # User registration
-├── login.html           # User login
-├── dashboard.html       # User dashboard
-├── verify-identity.html # Identity verification (simulated)
-├── generate-vid.html    # VID generation with QR code
-├── verify-vid.html      # Public VID verification
-├── styles.css           # Responsive CSS
-└── app.js               # API client & utilities
-```
+If Edge is installed, set HTP_BROWSER=msedge instead of downloading Chromium. The test harness uses ports 3110–3113, 8197 and 8310. See [testing](docs/TESTING.md) for additional checks.
 
-### Database Schema
-```sql
-users:
-  - id (UUID)
-  - email (unique)
-  - password_hash
-  - name
-  - aadhaar_verified (boolean)
-  - pan_verified (boolean)
-  - aadhaar_hash (SHA-256)
-  - pan_hash (SHA-256)
+## Development
 
-virtual_ids:
-  - vid (12-digit string)
-  - user_id (FK to users)
-  - created_at
-  - expires_at
-  - usage_limit (default: 1)
-  - usage_count
-  - revoked (boolean)
+Run commands from the root in separate shells with the virtual environment active. No dotenv file is needed. Keep legacy secrets outside application directories.
 
-audit_logs:
-  - id
-  - vid_hash (SHA-256)
-  - ip_hash (SHA-256)
-  - action (enum)
-  - result
-  - timestamp
+```sh
+python -m uvicorn backend.app.main:app --host 127.0.0.1 --no-access-log
+pnpm --dir apps/web dev -H 127.0.0.1 -p 3100
+pnpm --dir apps/verifier dev -H 127.0.0.1 -p 3101
+pnpm --dir apps/admin dev -H 127.0.0.1 -p 3102
+EXPO_NO_DOTENV=1 pnpm --dir apps/mobile start
 ```
 
-## 🚀 Setup Instructions
+The separate static preview runs with `python -m backend.app.preview` at http://127.0.0.1:8070/web. Never deploy this server.
 
-### Prerequisites
-- Python 3.10+
-- Node.js (for serving frontend)
-- Modern web browser with camera (for QR scanning)
+Read [status](PROJECT_STATUS.md), [architecture](docs/ARCHITECTURE.md) and [threats](security/THREAT_MODEL.md) before extending HTP.
 
-### Backend Setup
+### Local account preview
 
-1. **Navigate to backend directory**
-```bash
-cd HTP/backend
+With the development environment active and the Next web build ready, run `bash scripts/services.sh bash scripts/account.sh`. Open http://localhost:8123/account in a disposable browser profile. Use only synthetic passkeys and keep recovery credentials separate. Stop with Ctrl+C to discard the database. The native demo uses an enrolled strong biometric for simulated approval. See docs/TESTING.md for emulator setup.
+
+### Android wallet
+
+Use the dedicated development emulator with Expo Go and the local account preview running. Forward device port 8124 to the same host port using adb reverse as described in docs/TESTING.md. Sign in on the computer and select **Link Android wallet**. In the Android home screen choose **Manage demo credentials** and enter the short-lived code. Use **Authorize mobile revocation** under the same credential in the browser when asked to authorize a permanent revocation. Reload the browser to see changes from Android. Disconnect before stopping the local preview. All records are synthetic.
+
+### Disposable QR preview
+
+Build the web client, activate the development environment and run these commands in a dedicated terminal.
+
+```sh
+bash scripts/services.sh bash
+export HTP_ENV=preview HTP_SYNTHETIC_AUTH=enabled
+bash scripts/account.sh &
 ```
 
-2. **Create virtual environment**
-```bash
-python -m venv venv
-source venv/bin/activate  # On Windows: venv\Scripts\activate
-```
+Register three isolated profiles at http://localhost:8123/account in order, each with a distinct synthetic passkey. In the disposable shell designate the first account with `python -m scripts.verifier 1 reviewer`. Open Organization portal in each profile. The second account applies for a fictional business. Refresh the first profile, check the registry and approve. The third account creates a staff code and shares it with the owner, who refreshes and invites them. Accept in the third profile. The owner can manage staff permissions. Use the second profile as the wallet and the third as the verifier.
 
-3. **Install dependencies**
-```bash
-pip install -r requirements.txt
-```
+Verify a synthetic wallet credential and choose Show QR. In the other profile choose Scan with camera. Use a camera pointed at the displayed QR. No manual reference entry is required. Confirm the organization, purpose and claim in the wallet and approve with a passkey or decline. Only the verifier can complete an approved request. Use Ctrl+C on the foreground account job after returning it with `fg`, then exit the disposable shell. All records disappear when the harness stops.
 
-4. **Create environment file**
-```bash
-cp ../.env.example .env
-```
+On a linked Android wallet, open a verified credential and choose Show disposable QR. After a verifier scan, select Review linked request in your signed-in browser and confirm the matching organization and purpose. You can decline from the phone. Positive approval requires the browser passkey.
 
-5. **Generate secret keys**
-```bash
-python -c "import secrets; print('JWT_SECRET_KEY=' + secrets.token_urlsafe(32))"
-python -c "import secrets; print('HMAC_SECRET_KEY=' + secrets.token_urlsafe(32))"
-```
+### Synthetic claim profiles
 
-Add these to your `.env` file.
+For the default Cedar Hall verifier use a verified demo passport and choose a claim before scanning. Choose the profile at application time.
 
-6. **Run the backend**
-```bash
-python main.py
-```
+| Profile | Organization | Available requests |
+| --- | --- | --- |
+| cedar | Cedar Hall | Credential validity, 18+ threshold, badge name |
+| parcel | Maple Parcel | Verified recipient status, delivery address |
+| review | Indigo Review Lab | Simulated clearance only |
 
-Backend will run on `http://localhost:8000`
+Only demo passports have the richer issuer fixture. Other synthetic documents support validity only. No actual age, regulated status or government verification is performed. Each approval is limited to a single stated purpose. Result access ends after five minutes. Request history and receipts expire 24 hours after the QR deadline or earlier at harness shutdown.
 
-API documentation available at `http://localhost:8000/docs`
+### Native Phase 8 preview
 
-### Frontend Setup
+See [native build and device checks](docs/TESTING.md#phase-8-native-builds-and-device-checks) for the Android debug APK and iOS simulator commands. Use synthetic accounts only. Choose **Manage demo credentials** in the development client and enter a fresh code from your browser. **Link mobile scanner** is available only to authorized staff. This link can scan and complete an approved check. It cannot open the wallet. To end all mobile access after losing a device, choose **Disconnect all mobile links** in the account and confirm with a passkey. Also remove the lost passkey.
 
-1. **Navigate to frontend directory**
-```bash
-cd HTP/frontend
-```
+Use **Security and privacy** for recovery readiness, registered passkey dates, a secure-storage check and generic local alerts. Leave remote push disabled during ordinary tests. Authorized provider testing requires a dedicated test application and test devices. Android builds can use HTP_ANDROID_GOOGLE_SERVICES pointing outside the repository. The server policy requires explicit HTP_SANDBOX_PUSH enablement, a dedicated HTP_FCM_PROJECT and short-lived HTP_FCM_ACCESS or a development HTP_APNS_BEARER scoped to the application. Inject these through private configuration only. Never commit provider files, access tokens or signing keys. No production transport or delivery assurance is implied.
 
-2. **Serve with Python's HTTP server**
-```bash
-python -m http.server 3000
-```
+## Website preview
 
-Or use any static file server:
-```bash
-npx serve -p 3000
-```
-
-Frontend will run on `http://localhost:3000`
-
-## 📖 Usage Guide
-
-### 1. Register & Login
-1. Visit `http://localhost:3000`
-2. Click "Get Started" to register
-3. Enter name, email, and password
-4. You'll be automatically logged in
-
-### 2. Verify Identity (Simulated)
-1. Go to dashboard
-2. Click "Verify Identity"
-3. Enter any 12-digit number for Aadhaar
-4. Enter any 6-digit OTP
-5. Enter any valid PAN format (e.g., ABCDE1234F)
-6. Both verifications will succeed (simulated)
-
-### 3. Generate Virtual ID
-1. After verification, click "Generate Virtual ID"
-2. A 12-digit VID and QR code will be generated
-3. VID expires in 1 hour
-4. Valid for one-time use only
-
-### 4. Share & Verify
-1. Share the VID number or QR code
-2. Recipient visits `verify-vid.html`
-3. Scans QR code or enters VID manually
-4. System shows minimal information:
-   - Masked name (e.g., "John D***")
-   - Age group (e.g., "18+")
-   - Verification status (Aadhaar ✅, PAN ✅)
-5. VID is marked as used and cannot be reused
-
-### 5. Revoke VID
-- Click "Revoke VID" on the generation page
-- VID becomes immediately invalid
-
-## 🔒 Security Model
-
-### What We Store
-- ✅ User email and hashed password
-- ✅ Verification flags (boolean)
-- ✅ SHA-256 hashes of Aadhaar/PAN (non-reversible)
-- ✅ Virtual IDs with expiry and usage tracking
-- ✅ Audit logs with hashed identifiers
-
-### What We NEVER Store
-- ❌ Plaintext Aadhaar numbers
-- ❌ Plaintext PAN numbers
-- ❌ Any reversible encryption of sensitive data
-- ❌ Full names in verification responses
-- ❌ Birthdates or exact ages
-- ❌ Addresses or other PII
-
-### Cryptographic Techniques
-- **Password Hashing**: Bcrypt with 12 rounds
-- **Identifier Hashing**: SHA-256 (one-way)
-- **QR Signing**: HMAC-SHA256 (tamper-proof)
-- **VID Generation**: Cryptographically secure random (secrets module)
-- **JWT Tokens**: HS256 algorithm
-
-### Attack Prevention
-- **Replay Attacks**: One-time use VIDs
-- **Tampering**: HMAC signatures on QR codes
-- **Brute Force**: Rate limiting on verification
-- **SQL Injection**: Parameterized queries (SQLAlchemy)
-- **XSS**: Input validation and sanitization
-- **CSRF**: CORS configuration
-
-## 📊 API Documentation
-
-### Authentication Endpoints
-
-#### POST /auth/register
-Register a new user
-```json
-Request:
-{
-  "name": "John Doe",
-  "email": "john@example.com",
-  "password": "securepassword123"
-}
-
-Response:
-{
-  "access_token": "eyJ...",
-  "token_type": "bearer",
-  "user": {
-    "id": "uuid",
-    "email": "john@example.com",
-    "name": "John Doe",
-    "aadhaar_verified": false,
-    "pan_verified": false
-  }
-}
-```
-
-#### POST /auth/login
-Login with credentials
-```json
-Request:
-{
-  "email": "john@example.com",
-  "password": "securepassword123"
-}
-
-Response: Same as register
-```
-
-### Verification Endpoints (Requires Auth)
-
-#### POST /verify/aadhaar
-Simulate Aadhaar verification
-```json
-Request:
-{
-  "aadhaar_number": "123456789012",
-  "otp": "123456"
-}
-
-Response:
-{
-  "success": true,
-  "message": "Aadhaar verification successful (SIMULATED)",
-  "verified": true
-}
-```
-
-#### POST /verify/pan
-Simulate PAN verification
-```json
-Request:
-{
-  "pan_number": "ABCDE1234F"
-}
-
-Response:
-{
-  "success": true,
-  "message": "PAN verification successful (SIMULATED)",
-  "verified": true
-}
-```
-
-### VID Management (Requires Auth)
-
-#### POST /vid/generate
-Generate a new Virtual ID
-```json
-Response:
-{
-  "vid": "123456789012",
-  "qr_payload": {
-    "vid": "123456789012",
-    "expires_at": "2026-01-13T11:46:00",
-    "signature": "abc123..."
-  },
-  "expires_at": "2026-01-13T11:46:00",
-  "usage_limit": 1
-}
-```
-
-#### GET /vid/list
-List user's VIDs
-
-#### POST /vid/revoke/{vid}
-Revoke a VID
-
-### Public Verification
-
-#### POST /verify-vid
-Verify a VID (PUBLIC - no auth required)
-```json
-Request:
-{
-  "vid": "123456789012"
-  // OR
-  "qr_payload": { ... }
-}
-
-Response (Valid):
-{
-  "valid": true,
-  "message": "VID verified successfully",
-  "name": "John D***",
-  "age_group": "18+",
-  "aadhaar_verified": true,
-  "pan_verified": true
-}
-
-Response (Invalid):
-{
-  "valid": false,
-  "message": "VID has expired"
-}
-```
-
-## 🚢 Deployment
-
-### Free Tier Options
-
-#### Backend
-- **Render**: Free tier with 750 hours/month
-- **Railway**: Free tier with $5 credit
-- **Fly.io**: Free tier available
-
-#### Frontend
-- **Netlify**: Free tier for static sites
-- **Vercel**: Free tier for static sites
-- **GitHub Pages**: Free hosting
-
-### Docker Deployment
-
-Create `Dockerfile`:
-```dockerfile
-FROM python:3.10-slim
-
-WORKDIR /app
-
-COPY backend/requirements.txt .
-RUN pip install -r requirements.txt
-
-COPY backend/ .
-
-CMD ["uvicorn", "main:app", "--host", "0.0.0.0", "--port", "8000"]
-```
-
-Build and run:
-```bash
-docker build -t vid-system .
-docker run -p 8000:8000 vid-system
-```
-
-## 🔮 Future Enhancements
-
-### Production Readiness
-- [ ] Integrate with real Aadhaar API (UIDAI)
-- [ ] Integrate with real PAN API (Income Tax Dept)
-- [ ] Add PostgreSQL for production database
-- [ ] Add Redis for rate limiting and caching
-- [ ] Implement proper session management
-- [ ] Add email verification
-- [ ] Add 2FA for user accounts
-
-### Features
-- [ ] Mobile app (React Native)
-- [ ] Biometric verification
-- [ ] Multi-use VIDs with configurable limits
-- [ ] VID analytics dashboard
-- [ ] Webhook notifications
-- [ ] API key management for third-party integrations
-
-### Security
-- [ ] Penetration testing
-- [ ] Security audit
-- [ ] GDPR compliance
-- [ ] SOC 2 compliance
-- [ ] Bug bounty program
-
-## 📜 License
-
-This project is for educational purposes only. See [LEGAL.md](LEGAL.md) for full legal disclaimer.
-
-## 🤝 Contributing
-
-This is an educational project. Contributions are welcome for:
-- Security improvements
-- Documentation enhancements
-- Bug fixes
-- Feature suggestions
-
-## 📞 Support
-
-For questions or issues, please open a GitHub issue.
-
----
-
-**Remember**: This system is for EDUCATIONAL purposes only. Never use it with real Aadhaar or PAN numbers.
+Start at / for public information, /wallet for the bilingual walkthrough, /android for pairing instructions and /account for the working portal on the local account server. Keep downloaded synthetic summaries private. Contact and policy pages describe the preview only.

@@ -1,0 +1,125 @@
+body {
+  margin: 0;
+  background: #f4f7f6;
+}
+.account {
+  max-width: 32rem;
+  margin: auto;
+  padding: 1rem;
+  color: #10283c;
+  font:
+    1rem / 1.55 system-ui,
+    sans-serif;
+  overflow-wrap: anywhere;
+}
+.account nav {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 2rem;
+}
+.account nav a,
+.account small,
+.account nav button {
+  font-weight: 700;
+  color: #006852;
+}
+.account nav a {
+  padding-block: 14px;
+}
+.account article {
+  background: white;
+  border: 1px solid #d6e1de;
+  border-radius: 22px;
+  padding: clamp(18px, 4vw, 32px);
+}
+.account h1 {
+  margin: 0.5rem 0;
+  font-size: 1.8rem;
+}
+.account h2 {
+  font-size: 1.1rem;
+  margin: 1.6rem 0 0.6rem;
+}
+.account :is(input, button) {
+  border: 1px solid #668078;
+  border-radius: 12px;
+  min-height: 48px;
+  box-sizing: border-box;
+  padding: 10px 16px;
+  color: inherit;
+  background: transparent;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+.account article :is(input, button) {
+  display: block;
+  width: 100%;
+  margin-block: 12px;
+}
+.account article > button:first-of-type {
+  background: #006852;
+  color: white;
+}
+.account article button:disabled {
+  cursor: wait;
+  opacity: 0.7;
+}
+.account [role="alert"] {
+  color: #90311d;
+}
+.account :focus-visible {
+  outline: 3px solid #00785e;
+  outline-offset: 3px;
+}
+.account code,
+.account .device {
+  display: block;
+  padding: 14px;
+  background: #eff7f4;
+  border-radius: 10px;
+  margin: 0.5rem 0;
+}
+@media (prefers-color-scheme: dark) {
+  body {
+    background: #0a1825;
+  }
+  .account {
+    color: #f3faf9;
+  }
+  .account article {
+    background: #132838;
+    border-color: #385461;
+  }
+  .account nav a,
+  .account nav button,
+  .account small {
+    color: #78e5c3;
+  }
+  .account code,
+  .account .device {
+    background: #102841;
+  }
+  .account [role="alert"] {
+    color: #ffb9ab;
+  }
+  .account :focus-visible {
+    outline-color: #78e5c3;
+  }
+}
+.account .sections {
+  flex-wrap: wrap;
+  gap: 0 18px;
+  justify-content: flex-start;
+  margin: 12px 0;
+}
+.account .sections a {
+  padding: 10px 0;
+}
+.account h2[id] {
+  scroll-margin-top: 24px;
+}
+.account article a[href] {
+  color: #006451;
+}
