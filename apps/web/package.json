@@ -5,7 +5,7 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "check": "tsc --noEmit"
+    "check": "next typegen && tsc --noEmit"
   },
   "dependencies": {
     "jsqr": "^1.4.0",
